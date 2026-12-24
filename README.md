@@ -1,11 +1,11 @@
-# ROFNET
+# CBM8-32Net
 
 **A file-level bridge that networks a Commodore C-Net 128 BBS and a C-Net 64 "DS2" BBS together** — sharing their one-liner wall *and* their networked message bases, so the 128 board rides the DS2 message network as a downstream point.
 
-The two platforms run **different, mutually-incompatible native net protocols** (the 64's DS2 net uses batched `N.*` packets + a dial-in handshake; the 128 uses its own `NM.*`/PUNTER scheme). ROFNET doesn't try to make them speak each other's protocol. Instead it reads each board's local net files, translates records between the two on-disk formats, and writes them into the *other* board's own ingest path — letting each board's native code do the filing. The DS2 board remains the only real participant on the wider network; the 128 is a **point** hanging off it.
+The two platforms run **different, mutually-incompatible native net protocols** (the 64's DS2 net uses batched `N.*` packets + a dial-in handshake; the 128 uses its own `NM.*`/PUNTER scheme). CBM8-32Net doesn't try to make them speak each other's protocol. Instead it reads each board's local net files, translates records between the two on-disk formats, and writes them into the *other* board's own ingest path — letting each board's native code do the filing. The DS2 board remains the only real participant on the wider network; the 128 is a **point** hanging off it.
 
 ```
-C-Net 128 board  <--ROFNET (hourly)-->  C-Net 64 DS2 board  <--DS2 net-->  other boards
+C-Net 128 board  <--CBM8-32NET (hourly)-->  C-Net 64 DS2 board  <--DS2 net-->  other boards
   (sys.wall,                              (NET.ONELINERS,                   (hub, etc.)
    message bases)                          message bases, N.FILES)
 ```
@@ -33,10 +33,10 @@ lib/                 reusable Python (the actual IP)
                        files in nested CMD-HD partitions)
   wall_bridge.py       one-liner-wall orchestrator (extract->dedupe->translate->emit)
   netsub_cli.py        message-base orchestrator
-  rofnet_config.example.py   copy to rofnet_config.py (identity + codes + geometry)
+  cbm832_config.example.py   copy to cbm832_config.py (identity + codes + geometry)
 scripts/
-  rofnet-hourly.sh     the hourly sync (reads both boards, translates, delivers)
-  rofnet-setup.sh      installs the systemd timer + the DS2-side extractor
+  cbm832-hourly.sh     the hourly sync (reads both boards, translates, delivers)
+  cbm832-setup.sh      installs the systemd timer + the DS2-side extractor
 systemd/               user timer + service for the hourly sync
 config.example.sh      copy to config.sh (hosts, paths, service names, ports)
 ```
@@ -52,10 +52,10 @@ config.example.sh      copy to config.sh (hosts, paths, service names, ports)
 
 ## Setup (sketch)
 
-1. `cp config.example.sh config.sh` and `cp lib/rofnet_config.example.py lib/rofnet_config.py`; edit both for your two boards (hosts, image paths, service names, board identity, base codes, CMD-HD geometry).
+1. `cp config.example.sh config.sh` and `cp lib/cbm832_config.example.py lib/cbm832_config.py`; edit both for your two boards (hosts, image paths, service names, board identity, base codes, CMD-HD geometry).
 2. Make the networked base names on both boards share matching 3-char prefixes; set `DS2_CODES` to them.
 3. (Recommended) move the DS2 board's net drive to a `.d81` (see trick above).
-4. `scripts/rofnet-setup.sh` installs the hourly `systemd --user` timer and deploys `cmdhd_seq.py` to the DS2 host for extraction.
+4. `scripts/cbm832-setup.sh` installs the hourly `systemd --user` timer and deploys `cmdhd_seq.py` to the DS2 host for extraction.
 
 ## Operational notes
 
@@ -65,4 +65,4 @@ config.example.sh      copy to config.sh (hosts, paths, service names, ports)
 
 ## License
 
-MIT (see `LICENSE`). ROFNET is the external bridge only; the native C-Net 128 BASIC bugfixes it relied on are distributed separately on the BBS file area, not here.
+MIT (see `LICENSE`). CBM8-32Net is the external bridge only; the native C-Net 128 BASIC bugfixes it relied on are distributed separately on the BBS file area, not here.

@@ -1,8 +1,8 @@
 #!/bin/bash
-# ROFNET configuration -- copy to config.sh and edit for your cluster.
+# CBM8-32NET configuration -- copy to config.sh and edit for your cluster.
 # config.sh is git-ignored; nothing here is committed with real values.
 #
-# ROFNET bridges a C-Net 128 BBS ("board III") as a downstream point off a
+# CBM8-32NET bridges a C-Net 128 BBS ("board III") as a downstream point off a
 # C-Net 64 DS2 BBS ("board II"), syncing the oneliner wall + networked message
 # bases between them (and thus onto the DS2 network). See README.md.
 
@@ -18,17 +18,17 @@ C128_PORT=8502                                    # caller/telnet port
 
 # ---- C-Net 64 DS2 (board II) ----
 DS2_IMAGE="/path/to/ds2-cmdhd.dhd"                # its CMD-HD disk image
-DS2_NETDRIVE="/path/to/rofnet-net.d81"            # the 1581 net drive (device 9)
+DS2_NETDRIVE="/path/to/cbm832-net.d81"            # the 1581 net drive (device 9)
 DS2_SERVICE="ds2-cnet64.service"
 DS2_WATCHDOG="ds2-watchdog.service"
 DS2_PORT=6400
 DS2_HOME="/path/to/ds2/home"           # home dir on the DS2 host (ssh user)
 DS2_C1541="/path/to/vice/bin/c1541"               # VICE c1541 on the DS2 host
 DS2_VICE_LIB="/path/to/vice/lib"                  # its LD_LIBRARY_PATH
-DS2_ROFNET_DIR="/path/to/ds2/rofnet"              # where cmdhd_seq.py is deployed DS2-side
+DS2_CBM8-32NET_DIR="/path/to/ds2/cbm832"              # where cmdhd_seq.py is deployed DS2-side
 
-# ---- ROFNET install dir on the C128 host ----
-ROFNET_DIR="/path/to/bbs-tooling/rofnet"
+# ---- CBM8-32NET install dir on the C128 host ----
+CBM8-32NET_DIR="/path/to/bbs-tooling/cbm832"
 BAKDIR="$HOME/bak-attic"                          # where board-down backups land
 
 # ---- identity stamped on this board's outbound posts ----

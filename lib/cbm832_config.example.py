@@ -1,5 +1,5 @@
-"""ROFNET Python configuration -- copy to rofnet_config.py and edit.
-rofnet_config.py is git-ignored; the modules fall back to these placeholder
+"""CBM8-32NET Python configuration -- copy to cbm832_config.py and edit.
+cbm832_config.py is git-ignored; the modules fall back to these placeholder
 defaults if it's absent, so the self-tests still run on a fresh clone."""
 
 # Identity stamped on board-III-originated posts as they enter the DS2 network.

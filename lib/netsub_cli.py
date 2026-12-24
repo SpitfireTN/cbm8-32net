@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-netsub_cli.py -- ROFNET netsub orchestration glue (used by rofnet-hourly.sh).
+netsub_cli.py -- CBM8-32NET netsub orchestration glue (used by cbm832-hourly.sh).
 
 outbound: parse 128 outbound artifacts (nt.<base> files + Nsubs.READ), dedupe
           against state, emit concatenated -NetSubs- records for board II's n.temp.

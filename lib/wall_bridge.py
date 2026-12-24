@@ -53,7 +53,7 @@ C128 = "cnet128_v72"
 # registered as a ROUTED node on the same hub, give it a node name distinct in
 # the first 14 chars (e.g. "RoF III"); the origin stamp below can stay verbose.
 try:
-    from rofnet_config import ROF3_ORIGIN as ROF3_NET_NAME, ROF3_LOCATION
+    from cbm832_config import ROF3_ORIGIN as ROF3_NET_NAME, ROF3_LOCATION
 except ImportError:
     ROF3_NET_NAME = "My BBS III"
     ROF3_LOCATION = "Your City, ST"

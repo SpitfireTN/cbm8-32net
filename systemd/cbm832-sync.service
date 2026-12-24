@@ -1,0 +1,7 @@
+[Unit]
+Description=CBM8-32NET hourly oneliner-wall + netsub sync (DS2 <-> C-Net 128)
+
+[Service]
+Type=oneshot
+# edit the path to where you deployed CBM8-32NET (your CBM8-32NET_DIR from config.sh)
+ExecStart=%h/bbs-tooling/cbm832/scripts/cbm832-hourly.sh

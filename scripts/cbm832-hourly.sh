@@ -1,20 +1,20 @@
 #!/bin/bash
-ROFNET_CFG="${ROFNET_CFG:-$(cd "$(dirname "$0")/.." && pwd)/config.sh}"; . "$ROFNET_CFG"
-# ROFNET hourly sync v3 (${C128_HOST}):
+CBM8-32NET_CFG="${CBM8-32NET_CFG:-$(cd "$(dirname "$0")/.." && pwd)/config.sh}"; . "$CBM8-32NET_CFG"
+# CBM8-32NET hourly sync v3 (${C128_HOST}):
 #   WALL:    DS2 net.oneliners <-> 128 sys.wall (mirror down / push up via n.files)
 #   NETSUBS: 128 outbound (nt.* + Nsubs.READ) -> DS2 n.temp (files + forwards)
 #            DS2 n.RoF III -> 128 nr.<base> spools (native filing via net-assemble)
 # Boards only touched (brief stop/write/restart) when something changed, never
 # with a caller connected. All writes backed up; state files give idempotency.
 set -u
-RN=${ROFNET_DIR}
+RN=${CBM8-32NET_DIR}
 LIVE=${C128_IMAGE}
 D81=${DS2_NETDRIVE}
 WD='app-cnet128\x2dwatchdog@autostart.service'
-LOG="$RN/rofnet.log"
+LOG="$RN/cbm832.log"
 SPOOL="$RN/spool"; mkdir -p "$SPOOL" "$SPOOL/delivered"
 BAKD="$RN/backups"; mkdir -p "$BAKD"
-TMP=$(mktemp -d /tmp/rofnet.XXXXXX)
+TMP=$(mktemp -d /tmp/cbm832.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT
 log(){ echo "$(date '+%F %T') $*" >> "$LOG"; }
 restart_board(){ systemctl --user start ${C128_SERVICE} 2>/dev/null; systemctl --user start "$WD" 2>/dev/null; }
@@ -25,11 +25,11 @@ ssh -o ConnectTimeout=15 ${DS2_HOST} "test -f $D81" 2>/dev/null && HAS_D81=1
 # ---------- 1. DS2 wall extract ----------
 if [ "$HAS_D81" = 1 ]; then
   ssh -o ConnectTimeout=15 ${DS2_HOST} "export LD_LIBRARY_PATH=${DS2_VICE_LIB}; \
-    ${DS2_C1541} -attach $D81 8 -read 'net.oneliners,s' /tmp/rofnet-no.bin >/dev/null 2>&1; \
-    cat /tmp/rofnet-no.bin; rm -f /tmp/rofnet-no.bin" > "$TMP/ds2.bin" 2>/dev/null
+    ${DS2_C1541} -attach $D81 8 -read 'net.oneliners,s' /tmp/cbm832-no.bin >/dev/null 2>&1; \
+    cat /tmp/cbm832-no.bin; rm -f /tmp/cbm832-no.bin" > "$TMP/ds2.bin" 2>/dev/null
 else
   ssh -o ConnectTimeout=15 ${DS2_HOST} \
-    "python3 -c \"import sys;sys.path.insert(0,'${DS2_ROFNET_DIR}');import cmdhd_seq;sys.stdout.buffer.write(cmdhd_seq.read_enet_oneliners('${DS2_IMAGE}'))\"" \
+    "python3 -c \"import sys;sys.path.insert(0,'${DS2_CBM8-32NET_DIR}');import cmdhd_seq;sys.stdout.buffer.write(cmdhd_seq.read_enet_oneliners('${DS2_IMAGE}'))\"" \
     > "$TMP/ds2.bin" 2>/dev/null
 fi
 [ -s "$TMP/ds2.bin" ] || { log "ERROR DS2 extract empty (d81=$HAS_D81)"; exit 1; }
@@ -84,18 +84,18 @@ NEED_R2=0; [ $((PW+PN)) -gt 0 ] && [ "$HAS_D81" = 1 ] && NEED_R2=1
 # also open a window if the inbound feed file exists
 if [ "$HAS_D81" = 1 ] && [ "$NEED_R2" = 0 ]; then
   ssh -o ConnectTimeout=15 ${DS2_HOST} "export LD_LIBRARY_PATH=${DS2_VICE_LIB}; \
-    ${DS2_C1541} -attach $D81 8 -read 'n.RoF III,s' /tmp/rofnet-chk.bin >/dev/null 2>&1; \
-    test -s /tmp/rofnet-chk.bin && echo YES; rm -f /tmp/rofnet-chk.bin" 2>/dev/null | grep -q YES && NEED_R2=1
+    ${DS2_C1541} -attach $D81 8 -read 'n.RoF III,s' /tmp/cbm832-chk.bin >/dev/null 2>&1; \
+    test -s /tmp/cbm832-chk.bin && echo YES; rm -f /tmp/cbm832-chk.bin" 2>/dev/null | grep -q YES && NEED_R2=1
 fi
 if [ "$NEED_R2" = 1 ]; then
   cat "$SPOOL"/push-*.bin > "$TMP/dw.bin" 2>/dev/null || : > "$TMP/dw.bin"
   cat "$SPOOL"/nsub-*.bin > "$TMP/dn.bin" 2>/dev/null || : > "$TMP/dn.bin"
-  scp -q "$TMP/dw.bin" ${DS2_HOST}:/tmp/rofnet-dw.bin 2>/dev/null
-  scp -q "$TMP/dn.bin" ${DS2_HOST}:/tmp/rofnet-dn.bin 2>/dev/null
+  scp -q "$TMP/dw.bin" ${DS2_HOST}:/tmp/cbm832-dw.bin 2>/dev/null
+  scp -q "$TMP/dn.bin" ${DS2_HOST}:/tmp/cbm832-dn.bin 2>/dev/null
   if ssh -o ConnectTimeout=25 ${DS2_HOST} 'bash -s' > "$TMP/r2out.txt" 2>&1 <<'RRS'
 set -u
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
-ROF=${DS2_HOME}; D81=$ROF/vdisk/rofnet-net.d81
+ROF=${DS2_HOME}; D81=$ROF/vdisk/cbm832-net.d81
 C=$ROF/linux/vice/usr/bin/c1541; export LD_LIBRARY_PATH=$ROF/linux/vice/usr/lib
 EST=$(ss -tn 2>/dev/null | awk '$1=="ESTAB" && $4 ~ /:${DS2_PORT}$/' | wc -l)
 [ "$EST" -gt 0 ] && { echo "DEFER caller"; exit 4; }
@@ -128,14 +128,14 @@ def split_records(payload):
         else: i+=1
     return recs
 # wall records -> n.files
-dw=open("/tmp/rofnet-dw.bin","rb").read() if os.path.exists("/tmp/rofnet-dw.bin") else b""
+dw=open("/tmp/cbm832-dw.bin","rb").read() if os.path.exists("/tmp/cbm832-dw.bin") else b""
 if dw:
     nf=readf("n.files") or b""
     add=[r for r in split_records(dw) if r not in nf]
     if add: writef("n.files", nf+b"".join(add))
     print("wall->n.files +%d"%len(add))
 # netsub records -> n.temp
-dn=open("/tmp/rofnet-dn.bin","rb").read() if os.path.exists("/tmp/rofnet-dn.bin") else b""
+dn=open("/tmp/cbm832-dn.bin","rb").read() if os.path.exists("/tmp/cbm832-dn.bin") else b""
 if dn:
     ntp=readf("n.temp") or b""
     add=[r for r in split_records(dn) if r not in ntp]
@@ -144,15 +144,15 @@ if dn:
 # capture + scratch the DS2->128 feed
 feed=readf("n.RoF III")
 if feed:
-    open("/tmp/rofnet-feed.bin","wb").write(feed)
+    open("/tmp/cbm832-feed.bin","wb").write(feed)
     c1541("-delete","n.RoF III",okfail=True)
     print("captured n.RoF III %dB"%len(feed))
 else:
-    open("/tmp/rofnet-feed.bin","wb").write(b"")
+    open("/tmp/cbm832-feed.bin","wb").write(b"")
 PY
 RC=$?
 if [ $RC -ne 0 ]; then cp -a "$D81.bak-rrs" "$D81"; echo "RRS FAILED restored"; fi
-rm -f "$D81.bak-rrs" /tmp/rofnet-dw.bin /tmp/rofnet-dn.bin
+rm -f "$D81.bak-rrs" /tmp/cbm832-dw.bin /tmp/cbm832-dn.bin
 systemctl --user start ${DS2_SERVICE} 2>/dev/null
 systemctl --user start ${DS2_WATCHDOG} 2>/dev/null
 exit $RC
@@ -160,8 +160,8 @@ RRS
   then
     cat "$TMP/r2out.txt" >> "$LOG"
     for f in "$SPOOL"/push-*.bin "$SPOOL"/nsub-*.bin; do [ -f "$f" ] && mv "$f" "$SPOOL/delivered/"; done
-    scp -q ${DS2_HOST}:/tmp/rofnet-feed.bin "$TMP/feed.bin" 2>/dev/null
-    ssh -o ConnectTimeout=15 ${DS2_HOST} "rm -f /tmp/rofnet-feed.bin" 2>/dev/null
+    scp -q ${DS2_HOST}:/tmp/cbm832-feed.bin "$TMP/feed.bin" 2>/dev/null
+    ssh -o ConnectTimeout=15 ${DS2_HOST} "rm -f /tmp/cbm832-feed.bin" 2>/dev/null
     log "board II delivery OK (wall=$PW nsub=$PN feed=$(stat -c %s "$TMP/feed.bin" 2>/dev/null || echo 0)B)"
   else
     RC=$?

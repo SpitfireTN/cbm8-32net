@@ -1,5 +1,5 @@
 [Unit]
-Description=ROFNET hourly wall sync
+Description=CBM8-32NET hourly wall sync
 
 [Timer]
 OnCalendar=hourly

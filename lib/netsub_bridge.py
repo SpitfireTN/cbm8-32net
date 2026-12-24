@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-netsub_bridge.py -- ROFNET message-base (netsub) translator.
+netsub_bridge.py -- CBM8-32NET message-base (netsub) translator.
 
 128 -> DS2:  parse the C-Net 128's outbound artifacts
                nt.<base>   (pre-compile per-base spool; base from FILENAME)
@@ -24,10 +24,10 @@ from oneliner_bridge import petscii_to_text, text_to_petscii
 
 CR = b"\x0d"
 
-# Host/board-specific values live in rofnet_config.py (copy rofnet_config.example.py);
+# Host/board-specific values live in cbm832_config.py (copy cbm832_config.example.py);
 # fall back to generic placeholders so the self-tests run on a fresh clone.
 try:
-    from rofnet_config import ROF3_ORIGIN, ROF3_LOCATION, DS2_CODES
+    from cbm832_config import ROF3_ORIGIN, ROF3_LOCATION, DS2_CODES
 except ImportError:
     ROF3_ORIGIN   = "My BBS III"
     ROF3_LOCATION = "Your City, ST"
@@ -108,7 +108,7 @@ def parse_nt(data: bytes, base: str) -> list:
 
 def parse_nsubs_read(data: bytes) -> list:
     """Parse the compiled Nsubs.READ batch.
-    Record: nw1 / netsubname(=base after nc-fix; 'ROFNET' legacy) / author /
+    Record: nw1 / netsubname(=base after nc-fix; 'CBM8-32NET' legacy) / author /
             title / to / stamp15 / subject / sk / !body...  (+'!'+tagline)."""
     lines = data.split(CR)
     msgs, i = [], 0
@@ -128,7 +128,7 @@ def parse_nsubs_read(data: bytes) -> list:
             body.append(_body_line(lines[i])); i += 1
         while body and not body[-1].strip():
             body.pop()
-        if base.upper() == "ROFNET":          # pre-nc-fix legacy batch
+        if base.upper() == "CBM8-32NET":          # pre-nc-fix legacy batch
             base = "For Open Topics"
         msgs.append(NetMsg(base=base, title=title, author=author,
                            date=_stamp15_date(stamp), body=body, stamp=stamp))

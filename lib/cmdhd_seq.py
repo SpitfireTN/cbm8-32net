@@ -206,7 +206,7 @@ def read_enet_oneliners(image_path: str) -> bytes:
 if __name__ == "__main__":
     import sys
     img = sys.argv[1] if len(sys.argv) > 1 else "/tmp/c128-seqtest.dhd"
-    sys.path.insert(0, "/path/to/rofnet")
+    sys.path.insert(0, "/path/to/cbm832")
     from oneliner_bridge import parse_c128
 
     data = read_nm_wall(img)
